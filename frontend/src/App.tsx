@@ -4,20 +4,26 @@ import { fetchTodos, createTodo, updateTodo, deleteTodo } from "./api";
 import { AddTodo } from "./components/AddTodo";
 import { TodoList } from "./components/TodoList";
 
+const PRIORITY_ORDER: Record<Priority, number> = { high: 0, medium: 1, low: 2 };
+
+function sortByPriority(todos: Todo[]): Todo[] {
+  return [...todos].sort((a, b) => PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority]);
+}
+
 export default function App() {
   const [todos, setTodos] = useState<Todo[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     fetchTodos()
-      .then(setTodos)
+      .then((data) => setTodos(sortByPriority(data)))
       .catch(() => setError("Could not load todos. Is the backend running?"));
   }, []);
 
   async function handleAdd(title: string, priority: Priority) {
     try {
       const todo = await createTodo(title, priority);
-      setTodos((prev) => [...prev, todo]);
+      setTodos((prev) => sortByPriority([...prev, todo]));
     } catch {
       setError("Failed to add todo.");
     }
